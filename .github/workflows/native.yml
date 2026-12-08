@@ -1,17 +1,40 @@
-name: Verify Slate macOS file watching
-on: push
+name: Verify Slate's native macOS development tooling
+on:
+  push:
+    branches: ['verify/slate-devtool-fsevents-20261207']
 permissions:
   contents: read
 jobs:
-  watcher:
+  macos-native:
     runs-on: macos-15
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: slate
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: puzi12138/slate
+          ref: d9cf8979d9fe15628d18c8e3d825ee0fbe3b762b
+          path: slate
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - name: Check official Yarn archive resolution and real filesystem events
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install the exact Slate checkout with its pinned Yarn
         run: |
-          corepack enable
-          YARN_ENABLE_IMMUTABLE_INSTALLS=false yarn install
-          yarn node watcher.cjs
+          test "$(git rev-parse HEAD)" = d9cf8979d9fe15628d18c8e3d825ee0fbe3b762b
+          node .yarn/releases/yarn-4.18.0.cjs install --immutable --check-resolutions
+          test -z "$(git status --porcelain --untracked-files=no)"
+      - name: Exercise native macOS, Chokidar and Parcel create events
+        run: node .yarn/releases/yarn-4.18.0.cjs node ../watcher.cjs
+      - name: Exercise the patched node-gyp header installer under Yarn PnP
+        run: |
+          gyp_bin="$(node .yarn/releases/yarn-4.18.0.cjs node ../watcher.cjs gyp-path)"
+          python ../verify-headers.py "$gyp_bin"
