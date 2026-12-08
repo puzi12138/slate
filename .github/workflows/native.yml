@@ -13,5 +13,5 @@ jobs:
       - name: Check official Yarn archive resolution and real filesystem events
         run: |
           corepack enable
-          yarn install
+          YARN_ENABLE_IMMUTABLE_INSTALLS=false yarn install
           yarn node watcher.cjs
