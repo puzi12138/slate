@@ -109,7 +109,7 @@ async function resolveGypBin() {
   assert.equal(tarManifest.version, '8.1.4')
   const locator = pnp.findPackageLocator(gypManifest)
   assert.match(locator.reference, /^patch:/)
-  console.log(path.join(gypDir, gyp.bin['node-gyp']))
+  console.log(createRequire(fseventsEntry).resolve('node-gyp/bin/node-gyp.js'))
 }
 
 async function main() {
