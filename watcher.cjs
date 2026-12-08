@@ -5,9 +5,8 @@ const os = require('node:os')
 const path = require('node:path')
 const { once } = require('node:events')
 const { setTimeout: sleep } = require('node:timers/promises')
-const pnp = require('pnpapi')
-
 const requireFromSlate = createRequire(path.resolve('package.json'))
+const pnp = requireFromSlate('pnpapi')
 const requireFromRollup = createRequire(requireFromSlate.resolve('rollup'))
 const fseventsEntry = requireFromRollup.resolve('fsevents')
 
@@ -31,7 +30,7 @@ async function fixtureDirectory(name, check) {
 }
 
 async function verifyNativeFsevents() {
-  const fsevents = require(fseventsEntry)
+  const fsevents = requireFromRollup('fsevents')
   await fixtureDirectory('fsevents', async (dir, file) => {
     let stop
     try {
