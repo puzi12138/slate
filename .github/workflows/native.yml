@@ -1,0 +1,17 @@
+name: Verify Slate macOS file watching
+on: push
+permissions:
+  contents: read
+jobs:
+  watcher:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Check official Yarn archive resolution and real filesystem events
+        run: |
+          corepack enable
+          yarn install
+          yarn node watcher.cjs

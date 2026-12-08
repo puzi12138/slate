@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "packageManager": "yarn@4.18.0",
+  "dependencies": {"chokidar": "3.6.0"},
+  "resolutions": {"fsevents": "https://registry.npmjs.org/fsevents/-/fsevents-2.3.3.tgz"}
+}
