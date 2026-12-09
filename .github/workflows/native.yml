@@ -1,0 +1,48 @@
+name: Verify Slate's native macOS file watching
+
+on:
+  push:
+    branches: ['verify/slate-6395-native-intel-bcede894']
+
+permissions:
+  contents: read
+
+jobs:
+  macos-native:
+    runs-on: macos-15-intel
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+        working-directory: slate
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: puzi12138/slate
+          ref: 'bcede8941c82ec615a694ffc080852a0a68c492d'
+          path: slate
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Install the exact Slate checkout with its pinned Yarn
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = puzi12138/slate
+          test "$(git rev-parse HEAD)" = 'bcede8941c82ec615a694ffc080852a0a68c492d'
+          node .yarn/releases/yarn-4.18.0.cjs install --immutable --check-resolutions
+          test -z "$(git status --porcelain --untracked-files=no)"
+      - name: Check Rollup, Mocha, and Jest file creation events
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/slate-file-watching.log"
+          node .yarn/releases/yarn-4.18.0.cjs node ../watcher.cjs | tee "$log"
+          for result in \
+            "Rollup native fsevents observed create" \
+            "Mocha Chokidar observed create" \
+            "Jest Parcel fs-events backend observed create"; do
+            test "$(grep -Fxc -- "$result" "$log")" = 1
+          done
